@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Web Kelas Profesional</title>
+  <style>
+    /* === CSS GABUNG === */
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: "Poppins", sans-serif;
+      background: #090216;
+      position: relative;
+      color: #fff;
+      overflow-x: hidden;
+    }
+
+    /* Animated premium gradient behind content */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(1200px 600px at 10% 20%, rgba(168, 78, 255, 0.10), transparent 20%),
+                  radial-gradient(900px 500px at 80% 80%, rgba(120, 36, 210, 0.08), transparent 15%),
+                  linear-gradient(135deg, rgba(12,6,30,1), rgba(40,6,80,1));
+      filter: blur(40px) saturate(120%);
+      opacity: 0.95;
+      z-index: 0;
+      pointer-events: none;
+      animation: gradientShift 16s ease-in-out infinite;
+      transform: translateZ(0);
+    }
+
+    @keyframes gradientShift {
+      0% { transform: translateY(0) scale(1); filter: blur(36px) saturate(120%); }
+      50% { transform: translateY(-40px) scale(1.03); filter: blur(44px) saturate(140%); }
+      100% { transform: translateY(0) scale(1); filter: blur(36px) saturate(120%); }
+    }
+
+    /* Canvas for subtle particles/glow */
+    #bgCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Ensure UI sits above background layers */
+    .intro, main, header, footer, section {
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Optional glass overlay to enhance premium look */
+    .glass-overlay {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      mix-blend-mode: overlay;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* ==================== INTRO ==================== */
+    .intro {
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      animation: fadeIn 1.5s ease-in-out;
+    }
+
+    /* INTRO VISUAL: moving gears + programmer illustration */
+    .intro { gap: 24px; padding: 20px; }
+    .intro-inner {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .intro-visual {
+      display: grid;
+      grid-auto-flow: column;
+      gap: 12px;
+      align-items: center;
+      justify-items: center;
+      pointer-events: none;
+    }
+
+    .gear-emoji {
+      font-size: 64px;
+      line-height: 1;
+      filter: drop-shadow(0 6px 20px rgba(150,80,255,0.25));
+      color: #d5a6ff;
+      transform-origin: center;
+    }
+
+    .gear-large { font-size: 96px; color: #b87dff; }
+    .gear-small { font-size: 44px; color: #f0ceff; }
+
+    .spin { animation: spin 6s linear infinite; }
+    .spin-slow { animation: spin 10s linear infinite; }
+    .spin-rev { animation: spinRev 8s linear infinite; }
+
+    @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes spinRev { from { transform: rotate(0deg); } to { transform: rotate(-360deg); } }
+
+    .programmer-emoji {
+      font-size: 72px;
+      filter: drop-shadow(0 12px 30px rgba(100,30,140,0.28));
+      animation: bob 3s ease-in-out infinite;
+    }
+
+    @keyframes bob {
+      0% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+      100% { transform: translateY(0); }
+    }
+
+    .intro-content { display: flex; flex-direction: column; gap: 14px; align-items: center; }
+
+    /* Responsive tweaks */
+    @media (max-width: 520px) {
+      .gear-large { font-size: 72px; }
+      .programmer-emoji { font-size: 56px; }
+      .intro-inner { gap: 12px; }
+    }
+
+    .intro h1 {
+      font-size: 3rem;
+      color: #c88cff;
+      text-shadow: 0 0 12px rgba(200,120,255,0.9);
+      animation: textGlow 2s infinite alternate;
+    }
+
+    @keyframes textGlow {
+      from { text-shadow: 0 0 10px #00e6ff; }
+      to { text-shadow: 0 0 25px #00e6ff; }
+    }
+
+    button {
+      margin-top: 25px;
+      padding: 12px 30px;
+      background: linear-gradient(90deg,#9b4dff,#6a2cff);
+      color: #fff;
+      font-weight: 600;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      transform: scale(1.1);
+      box-shadow: 0 0 30px rgba(150,80,255,0.8);
+    }
+
+    .hidden { display: none; }
+    .fade-out { opacity: 0; transition: opacity 1s; }
+
+    /* ==================== HEADER ==================== */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 60px;
+      background: rgba(255,255,255,0.05);
+      backdrop-filter: blur(8px);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    header h2 {
+      color: #00e6ff;
+      font-weight: 700;
+    }
+
+    nav ul {
+      display: flex;
+      list-style: none;
+      gap: 25px;
+    }
+
+    nav a {
+      color: #fff;
+      text-decoration: none;
+      transition: color 0.3s;
+    }
+
+    nav a:hover { color: #00e6ff; }
+
+    section {
+      padding: 80px 100px;
+    }
+
+    section h3 {
+      font-size: 2rem;
+      color: #00e6ff;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    p {
+      font-size: 1.1rem;
+      line-height: 1.7;
+      color: #ccc;
+    }
+
+    /* ==================== ABOUT ==================== */
+    #about {
+      text-align: center;
+      animation: slideUp 1s ease;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(40px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    /* ==================== KEAHLIAN ==================== */
+    #skills {
+      text-align: center;
+    }
+
+    .skills-container {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 30px;
+      margin-top: 40px;
+    }
+
+    .skill {
+      width: 180px;
+      height: 180px;
+      border-radius: 20px;
+      background: rgba(255,255,255,0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      transition: 0.5s;
+      box-shadow: 0 0 15px rgba(0,0,0,0.3);
+      animation: floatSkill 3s ease-in-out infinite;
+    }
+
+    .skill:hover {
+      transform: scale(1.1);
+      background: linear-gradient(135deg, #00e6ff55, #00b3ff33);
+      box-shadow: 0 0 20px #00e6ff88;
+    }
+
+    .skill i {
+      font-size: 40px;
+      color: #00e6ff;
+      margin-bottom: 10px;
+    }
+
+    .skill p {
+      font-weight: 600;
+      color: #fff;
+    }
+
+    @keyframes floatSkill {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    /* ==================== GALERI ==================== */
+    .teacher-section {
+      display: flex;
+      justify-content: center;
+      gap: 30px;
+      margin-bottom: 40px;
+      flex-wrap: wrap;
+    }
+
+    .teacher-card {
+      background: rgba(255,255,255,0.08);
+      padding: 15px;
+      border-radius: 15px;
+      text-align: center;
+      width: 200px;
+      transition: 0.4s;
+      box-shadow: 0 0 15px rgba(0,230,255,0.2);
+    }
+
+    .teacher-card:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 20px rgba(0,230,255,0.5);
+    }
+
+    .teacher-card img {
+      width: 100%;
+      border-radius: 10px;
+      height: 200px;
+      object-fit: cover;
+    }
+
+    .teacher-card h4 {
+      margin-top: 10px;
+      color: #00e6ff;
+    }
+
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 20px;
+      margin-top: 40px;
+    }
+
+    .student {
+      background: rgba(255,255,255,0.08);
+      border-radius: 15px;
+      padding: 10px;
+      text-align: center;
+      transition: 0.4s;
+    }
+
+    .student img {
+      width: 100%;
+      border-radius: 10px;
+      object-fit: cover;
+      height: 150px;
+    }
+
+    .student:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 15px rgba(0, 230, 255, 0.4);
+    }
+
+    .student h4 {
+      margin-top: 10px;
+      color: #00e6ff;
+      font-size: 1rem;
+    }
+
+    /* ==================== KONTAK ==================== */
+    #contact {
+      text-align: center;
+      background: rgba(255,255,255,0.05);
+      border-top: 1px solid rgba(255,255,255,0.1);
+      padding: 60px 20px;
+    }
+
+    #contact a {
+      color: #00e6ff;
+      text-decoration: none;
+    }
+
+    /* ==================== FOOTER ==================== */
+    footer {
+      text-align: center;
+      padding: 15px;
+      background: rgba(0,0,0,0.4);
+      font-size: 0.9rem;
+      color: #999;
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 768px) {
+      header { flex-direction: column; gap: 15px; }
+      section { padding: 50px 20px; }
+      .intro h1 { font-size: 2.2rem; }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ==================== ANIMASI PROGRAMMER ==================== */
+    #programmer {
+      text-align: center;
+      padding: 60px 20px;
+      background: rgba(255,255,255,0.02);
+      border-top: 1px solid rgba(255,255,255,0.03);
+    }
+
+    .programmer-card {
+      max-width: 900px;
+      margin: 20px auto 0;
+      padding: 24px;
+      border-radius: 14px;
+      background: linear-gradient(180deg, rgba(0,230,255,0.03), rgba(255,255,255,0.01));
+      box-shadow: 0 8px 30px rgba(0,0,0,0.45);
+      color: #dfefff;
+      transform: translateY(30px) scale(0.98);
+      opacity: 0;
+      transition: transform 700ms cubic-bezier(.2,.9,.3,1), opacity 700ms ease;
+    }
+
+    .programmer-card.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      animation: enterBounce 700ms cubic-bezier(.2,.9,.3,1);
+    }
+
+    @keyframes enterBounce {
+      0% { transform: translateY(30px) scale(0.98); }
+      60% { transform: translateY(-8px) scale(1.01); }
+      100% { transform: translateY(0) scale(1); }
+    }
+
+    .programmer-card p { color: #cfeeff; line-height: 1.8; }
+
+    .programmer-card a {
+      color: #00e6ff;
+      text-decoration: underline;
+    }
+  </style>
+  </head>
+  <body>
+  <!-- Premium animated background layers -->
+  <canvas id="bgCanvas"></canvas>
+  <div class="glass-overlay" aria-hidden="true"></div>
+
+  <!-- INTRO -->
+  <section class="intro">
+    <h1>Selamat Datang di Kelas X RPL 1</h1>
+    <button id="enterBtn">Masuk ke Web Kelas</button>
+  </section>
+
+  <main id="mainContent" class="hidden">
+
+    <header>
+      <h2>X RPL 1 INDUSTRI</h2>
+      <nav>
+        <ul>
+          <li><a href="#about">Tentang</a></li>
+          <li><a href="#skills">Keahlian</a></li>
+          <li><a href="#gallery">Galeri</a></li>
+          <li><a href="#contact">Kontak</a></li>
+        </ul>
+      </nav>
+    </header>
+
+    <!-- ABOUT -->
+    <section id="about">
+      <h3>Tentang Kelas</h3>
+      <p>Kelas X RPL adalah kelas kreatif, inovatif, dan kompak. Kami belajar menjadi programmer profesional yang bisa menciptakan solusi digital modern dengan desain menarik dan fungsional.</p>
+      <p>Dipimpin oleh Wali Kelas <b>Bu Erni Setiyaningsih S.Si</b> dan Wakil Wali Kelas <b>Rizal Abdurrakhman Wakhid</b>.</p>
+    </section>
+
+    <!-- SKILLS -->
+    <section id="skills">
+      <h3>Keahlian Kami</h3>
+      <div class="skills-container">
+        <div class="skill"><i>💻</i><p>Web Development</p></div>
+        <div class="skill"><i>🎨</i><p>UI/UX Design</p></div>
+        <div class="skill"><i>⚙️</i><p>Software Engineering</p></div>
+        <div class="skill"><i>📱</i><p>Mobile App</p></div>
+        <div class="skill"><i>🧠</i><p>Problem Solving</p></div>
+        <div class="skill"><i>🤝</i><p>Team Collaboration</p></div>
+      </div>
+    </section>
+
+    <!-- GALLERY -->
+    <section id="gallery">
+      <h3>Galeri Kelas</h3>
+
+      <!-- Guru & Ketua -->
+      <div class="teacher-section">
+        <div class="teacher-card">
+          <img src="https://via.placeholder.com/200x200?text=Wali+Kelas" alt="Wali Kelas">
+          <h4>Wali Kelas - Erni Setiyaningsih, S.Si</h4>
+        </div>
+        <div class="teacher-card">
+          <img src="rizal.jpeg" alt="Wakil Wali">
+          <h4>Wakil Wali Kelas- Rizal Abdurrakhman Wakhid</h4>
+        </div>
+        <div class="teacher-card">
+          <img src="aziz.jpeg" alt="Ketua Kelas">
+          <h4>Ketua Kelas - A.Roufun Aziz</h4>
+        </div>
+      </div>
+
+      <!-- 36 siswa -->
+      <div class="gallery">
+        <!-- Ganti blok <script> dinamis dengan daftar statis agar mudah memasukkan foto -->
+        <div class="student"><img src="images/siswa/siswa1.jpg" alt="Siswa 1"><h4>Achmad Zaeni</h4></div>
+        <div class="student"><img src="aziz.jpeg" alt="Siswa 2"><h4>A.Roufun Aziz</h4></div>
+        <div class="student"><img src="arini.jpeg" alt="Siswa 3"><h4>Arini Khoiriyah</h4></div>
+        <div class="student"><img src="mela.jpeg" alt="Siswa 4"><h4>Asri Mela Aldiansyah</h4></div>
+        <div class="student"><img src="vita.jpeg" alt="Siswa 5"><h4>Desvita Putri</h4></div>
+        <div class="student"><img src="fajriel.jpeg" alt="Siswa 6"><h4>Fajriel Ariftiansyah</h4></div>
+
+        <div class="student"><img src="goldie.jpeg" alt="Siswa 7"><h4>Goldie Gladwin Rajaborn A</h4></div>
+        <div class="student"><img src="images/siswa/siswa8.jpg" alt="Siswa 8"><h4>Haidar Ali Yusuf</h4></div>
+        <div class="student"><img src="images/siswa/siswa9.jpg" alt="Siswa 9"><h4>Halilintar Casanova</h4></div>
+        <div class="student"><img src="ika.jpeg" alt="Siswa 10"><h4>Iordatul Ika M</h4></div>
+        <div class="student"><img src="reno.jpeg" alt="Siswa 11"><h4>Kaisar Almureno</h4></div>
+        <div class="student"><img src="images/siswa/siswa12.jpg" alt="Siswa 12"><h4>Kukuh Pitoyo Prasetyo</h4></div>
+
+        <div class="student"><img src="lail.jpeg" alt="Siswa 13"><h4>Laili Majida</h4></div>
+        <div class="student"><img src="iksan.jpeg" alt="Siswa 14"><h4>M.Iksannudin</h4></div>
+        <div class="student"><img src="azqal.jpeg" alt="Siswa 15"><h4>M.Azqal Andhika F</h4></div>
+        <div class="student"><img src="images/siswa/siswa16.jpg" alt="Siswa 16"><h4>Mochammad Said Abu Nauval</h4></div>
+        <div class="student"><img src="images/siswa/siswa17.jpg" alt="Siswa 17"><h4>Mucammad Reyhan Purnomo P</h4></div>
+        <div class="student"><img src="images/siswa/siswa18.jpg" alt="Siswa 18"><h4>Muhammad Abyan Sudjatmiko</h4></div>
+
+        <div class="student"><img src="hannan.jpeg" alt="Siswa 19"><h4>M.Akbar Hannani</h4></div>
+        <div class="student"><img src="mirza.jpeg" alt="Siswa 20"><h4>M.Mirza Aulia</h4></div>
+        <div class="student"><img src="azmi.jpeg" alt="Siswa 21"><h4>Muhammad Ulil Azmi</h4></div>
+        <div class="student"><img src="vidic.jpeg" alt="Siswa 22"><h4>M.Vidic Virdiansyah</h4></div>
+        <div class="student"><img src="huda.jpeg" alt="Siswa 23"><h4>M.Miftahul Huda</h4></div>
+        <div class="student"><img src="raihan.jpeg" alt="Siswa 24"><h4>Mukhammad Raihan Apriliansyah </h4></div>
+
+        <div class="student"><img src="azam.jpeg" alt="Siswa 25"><h4>M.Rizqi ZamZami</h4></div>
+        <div class="student"><img src="mulki.jpeg" alt="Siswa 26"><h4>Mulki Maulana Tegar</h4></div>
+        <div class="student"><img src="r" alt="Siswa 27"><h4>Reva Dwi Lestari</h4></div>
+        <div class="student"><img src="riska.jpeg" alt="Siswa 28"><h4>Riska Oktaviani</h4></div>
+        <div class="student"><img src="images/siswa/siswa29.jpg" alt="Siswa 29"><h4>Rismaeka Mei Saro</h4></div>
+        <div class="student"><img src="rizal.jpeg" alt="Siswa 30"><h4>Rizal Abdurrakhman Wakhid</h4></div>
+        <div class="student"><img src="septian.jpeg" alt="Siswa 31"><h4>Septian Hadi Ramdhani</h4></div>
+        <div class="student"><img src="shintya.jpeg" alt="Siswa 32"><h4>Shintya Eka Ramadhani</h4></div>
+        <div class="student"><img src="valent.jpeg" alt="Siswa 33"><h4>Valent Tirta A</h4></div>
+        <div class="student"><img src="widya.jpeg" alt="Siswa 34"><h4>Widya Aulia</h4></div>
+        <div class="student"><img src="zaima.jpeg" alt="Siswa 35"><h4>Zaima Melati Putri</h4></div>
+        <div class="student"><img src="zaka.jpeg" alt="Siswa 36"><h4>Zakaria Abdulloh</h4></div>
+      </div>
+    </section>
+
+    <!-- KONTAK -->
+    <section id="contact">
+      <h3>Kontak Kelas</h3>
+      <p>Kunjungi Tiktok Kami :@x.rpl.17 <a href="tiktok:https://www.tiktok.com/@x.rpl.17?_t=ZS-90hStGR8CuO&_r=1">https://www.tiktok.com/@x.rpl.17?_t=ZS-90hStGR8CuO&_r=1</a></p>
+      <p>Atau kunjungi Sekolah Kami di SMK Negeri Pasuruan 🌟</p>
+    </section>
+
+    <!-- TENTANG PROGRAMMER -->
+    <section id="programmer">
+      <h3>Tentang Programmer</h3>
+      <div class="programmer-card" id="programmerCard">
+        <p>Kami adalah tim programmer dari Kelas X RPL yang berfokus pada pembuatan aplikasi web dan mobile, desain antarmuka yang intuitif, serta solusi perangkat lunak yang handal. Kami bekerja dengan HTML, CSS, JavaScript, PHP, dan Git untuk manajemen versi.</p>
+        <p>Minat kami mencakup pengembangan aplikasi, optimasi performa, praktik keamanan dasar, dan kolaborasi tim. Untuk melihat proyek kami atau berkolaborasi, kunjungi <a href="https://github.com/username" target="_blank" rel="noopener">GitHub</a> atau hubungi melalui email kelas.</p>
+      </div>
+    </section>
+
+    <footer>
+      © 2025 XI RPL | Dibuat oleh Programmer Profesional
+    </footer>
+  </main>
+
+  <script>
+    const btn = document.getElementById('enterBtn');
+    const main = document.getElementById('mainContent');
+    const intro = document.querySelector('.intro');
+
+    btn.addEventListener('click', () => {
+      intro.classList.add('fade-out');
+      setTimeout(() => {
+        intro.style.display = 'none';
+        main.classList.remove('hidden');
+      }, 1000);
+    });
+
+    // IntersectionObserver untuk menambahkan animasi saat bagian "Tentang Programmer" terlihat
+    (function() {
+      const progCard = document.getElementById('programmerCard');
+      if (!progCard) return;
+
+      const obs = new IntersectionObserver((entries, observer) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            progCard.classList.add('visible');
+            observer.unobserve(progCard);
+          }
+        });
+      }, { threshold: 0.2 });
+
+      obs.observe(progCard);
+    })();
+
+    /* =========================
+       CANVAS PARTICLE BACKGROUND
+       subtle glowing particles, lightweight
+       ========================= */
+    (function() {
+      const canvas = document.getElementById('bgCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      let w = canvas.width = innerWidth;
+      let h = canvas.height = innerHeight;
+
+      window.addEventListener('resize', () => {
+        w = canvas.width = innerWidth;
+        h = canvas.height = innerHeight;
+      });
+
+      const particles = [];
+      const PARTICLE_COUNT = Math.round((w * h) / 90000) + 18; // scale with viewport
+
+      function rand(min, max){ return Math.random() * (max - min) + min; }
+
+      function create() {
+        particles.length = 0;
+        for (let i = 0; i < PARTICLE_COUNT; i++) {
+          particles.push({
+            x: rand(0, w),
+            y: rand(0, h),
+            r: rand(0.6, 3.6),
+            vx: rand(-0.15, 0.15),
+            vy: rand(-0.1, 0.1),
+            hue: rand(250, 305), // purple-pink range
+            alpha: rand(0.06, 0.25)
+          });
+        }
+      }
+
+      function draw() {
+        ctx.clearRect(0, 0, w, h);
+        // subtle vignette
+        const g = ctx.createLinearGradient(0, 0, w, h);
+        g.addColorStop(0, 'rgba(255,255,255,0.01)');
+        g.addColorStop(1, 'rgba(0,0,0,0.06)');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, w, h);
+
+        for (const p of particles) {
+          p.x += p.vx;
+          p.y += p.vy;
+          if (p.x < -50) p.x = w + 50;
+          if (p.x > w + 50) p.x = -50;
+          if (p.y < -50) p.y = h + 50;
+          if (p.y > h + 50) p.y = -50;
+
+          // glow
+          ctx.beginPath();
+          const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 14);
+          grad.addColorStop(0, `hsla(${p.hue}, 95%, 60%, ${p.alpha})`);
+          grad.addColorStop(0.2, `hsla(${p.hue}, 95%, 55%, ${p.alpha * 0.6})`);
+          grad.addColorStop(1, `hsla(${p.hue}, 95%, 40%, 0)`);
+          ctx.fillStyle = grad;
+          ctx.arc(p.x, p.y, p.r * 14, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      let last = 0;
+      function loop(t) {
+        // throttle to ~60fps
+        if (!last) last = t;
+        const dt = t - last;
+        if (dt > 16) {
+          draw();
+          last = t;
+        }
+        requestAnimationFrame(loop);
+      }
+
+      create();
+      requestAnimationFrame(loop);
+
+      // re-create on big resizes
+      let resizeTO;
+      window.addEventListener('resize', () => {
+        clearTimeout(resizeTO);
+        resizeTO = setTimeout(() => {
+          create();
+        }, 200);
+      });
+    })();
+  </script>
+
+</body>
+</html>
